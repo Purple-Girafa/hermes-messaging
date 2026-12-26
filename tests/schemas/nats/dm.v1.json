@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.com/nats/dm.v1.json",
+  "allOf": [
+    {
+      "$ref": "https://schemas.example.com/nats/envelope.v1.json#/$defs/base"
+    },
+    {
+      "not": {
+        "required": [
+          "file_ref"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "dm"
+    },
+    "text": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "reply_to": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timestamp": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "chat_id": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "parse_mode": {
+      "type": "string"
+    },
+    "source_user": {
+      "type": "string"
+    },
+    "content_type": {
+      "type": "string",
+      "default": "text/markdown-v2"
+    },
+    "needs": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "handoff": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "enc": {
+      "type": "object",
+      "required": [
+        "alg",
+        "from",
+        "kid",
+        "ct"
+      ],
+      "properties": {
+        "alg": {
+          "const": "xkv1"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,31}$"
+        },
+        "ct": {
+          "type": "string",
+          "minLength": 60,
+          "maxLength": 699112,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "name",
+        "mime",
+        "size",
+        "sha256",
+        "data_b64"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "mime": {
+          "type": "string",
+          "maxLength": 127,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,62}/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,62}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "data_b64": {
+          "type": "string",
+          "maxLength": 349528,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "kanban": {
+          "type": "string"
+        },
+        "gitlab_issue": {
+          "type": "string"
+        },
+        "gitlab_mr": {
+          "type": "string"
+        },
+        "gitlab_pipeline": {
+          "type": "string"
+        },
+        "doc": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "text"
+      ],
+      "not": {
+        "required": [
+          "enc"
+        ]
+      }
+    },
+    {
+      "required": [
+        "enc"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "text"
+            ]
+          },
+          {
+            "required": [
+              "needs"
+            ]
+          },
+          {
+            "required": [
+              "links"
+            ]
+          },
+          {
+            "required": [
+              "handoff"
+            ]
+          },
+          {
+            "required": [
+              "task_id"
+            ]
+          },
+          {
+            "required": [
+              "to_instance"
+            ]
+          },
+          {
+            "required": [
+              "to_path"
+            ]
+          },
+          {
+            "required": [
+              "from_path"
+            ]
+          },
+          {
+            "required": [
+              "session_error"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "file_ref": {
+      "type": "object",
+      "required": [
+        "name",
+        "mime",
+        "size",
+        "sha256",
+        "bucket",
+        "object",
+        "alg",
+        "key_b64",
+        "nonce_b64"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/properties/file/properties/name"
+        },
+        "mime": {
+          "$ref": "#/properties/file/properties/mime"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 52428800
+        },
+        "sha256": {
+          "$ref": "#/properties/file/properties/sha256"
+        },
+        "bucket": {
+          "const": "agent_files"
+        },
+        "object": {
+          "type": "string",
+          "pattern": "^f2-[0-9a-f]{32}$"
+        },
+        "alg": {
+          "const": "xsalsa20poly1305-seg64k-v1"
+        },
+        "key_b64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{43}=$"
+        },
+        "nonce_b64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{22}==$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sealed_body": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.example.com/nats/envelope.v1.json#/$defs/base"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/properties/type"
+        },
+        "text": {
+          "$ref": "#/properties/text"
+        },
+        "from": {
+          "$ref": "#/properties/from"
+        },
+        "to": {
+          "$ref": "#/properties/to"
+        },
+        "topic": {
+          "$ref": "#/properties/topic"
+        },
+        "reply_to": {
+          "$ref": "#/properties/reply_to"
+        },
+        "timestamp": {
+          "$ref": "#/properties/timestamp"
+        },
+        "chat_id": {
+          "$ref": "#/properties/chat_id"
+        },
+        "parse_mode": {
+          "$ref": "#/properties/parse_mode"
+        },
+        "source_user": {
+          "$ref": "#/properties/source_user"
+        },
+        "content_type": {
+          "$ref": "#/properties/content_type"
+        },
+        "needs": {
+          "$ref": "#/properties/needs"
+        },
+        "handoff": {
+          "$ref": "#/properties/handoff"
+        },
+        "file": {
+          "$ref": "#/properties/file"
+        },
+        "links": {
+          "$ref": "#/properties/links"
+        },
+        "file_ref": {
+          "$ref": "#/$defs/file_ref"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "enc"
+            ]
+          },
+          {
+            "required": [
+              "file",
+              "file_ref"
+            ]
+          }
+        ]
+      },
+      "additionalProperties": true
+    }
+  }
+}

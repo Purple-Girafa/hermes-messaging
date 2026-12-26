@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.com/nats/envelope.v1.json",
+  "allOf": [
+    {
+      "$ref": "#/$defs/base"
+    }
+  ],
+  "required": [
+    "v",
+    "type",
+    "ts"
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "from": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string"
+        },
+        "correlation_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+        },
+        "thread": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+        },
+        "text": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "dataschema": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "msg_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{8,64}$"
+        },
+        "in_reply_to": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{8,64}$"
+        },
+        "ask_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{8,64}$"
+        },
+        "to_instance": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+        },
+        "to_path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}/[a-z0-9][a-z0-9-]{0,15}(/[a-z0-9][a-z0-9-]{0,31})?$"
+        },
+        "from_path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}/[a-z0-9][a-z0-9-]{0,15}(/[a-z0-9][a-z0-9-]{0,31})?$"
+        },
+        "session_error": {
+          "enum": [
+            "unknown_session",
+            "session_gone"
+          ]
+        }
+      },
+      "if": {
+        "required": [
+          "session_error"
+        ]
+      },
+      "then": {
+        "required": [
+          "in_reply_to",
+          "to_path"
+        ],
+        "properties": {
+          "to_path": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}/[a-z0-9][a-z0-9-]{0,15}/[a-z0-9][a-z0-9-]{0,31}$"
+          }
+        },
+        "not": {
+          "required": [
+            "from_path"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

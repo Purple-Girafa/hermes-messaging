@@ -1,0 +1,27 @@
+name: nats_platform
+kind: platform
+version: "0.2.4"
+description: NATS event bus platform adapter for agent fleets
+author: hermes-messaging contributors
+requires_env:
+  - NATS_USER
+  - NATS_PASS
+provides_tools:
+  - nats_ask
+  - nats_chat_list
+  - nats_chat_send
+  - nats_dm_status
+  - nats_e2e_status
+  - nats_elevation_decide
+  - nats_history
+  - nats_peers
+  - nats_reply
+  - nats_send
+  - nats_send_file
+  - nats_status
+provides_hooks:
+  - on_session_end
+  - post_llm_call
+  - pre_llm_call
+  - pre_tool_call
+  - post_tool_call
